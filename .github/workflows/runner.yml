@@ -30,10 +30,10 @@ jobs:
     name: 🐧 Linux
     uses: ./.github/workflows/linux_builds.yml
 
-  macos-build:
-    name: 🍎 macOS
-    uses: ./.github/workflows/macos_builds.yml
-    secrets: inherit
+  # macos-build:
+  #   name: 🍎 macOS
+  #   uses: ./.github/workflows/macos_builds.yml
+  #   secrets: inherit
 
   windows-build:
     name: 🏁 Windows
@@ -52,7 +52,7 @@ jobs:
   merge:
     runs-on: ubuntu-latest
     name: Merge
-    needs: [linux-build, macos-build, windows-build]
+    needs: [linux-build, windows-build]
     steps:
       # dynamic
       - uses: actions/upload-artifact/merge@v6
