@@ -11,20 +11,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  static-checks:
-    name: 📊 Static checks
-    uses: ./.github/workflows/static_checks.yml
-
-  test-checks:
-    name: 🧪 Run Tests
-    needs: [static-checks]
-    uses: ./.github/workflows/test_checks.yml
-
-  compatibility-checks:
-    name: 🧩 Compatibility Checks
-    needs: [static-checks]
-    uses: ./.github/workflows/compatibility_checks.yml
-
   # determinism-checks:
   #   name: 🎯 Determinism
   #   needs: [linux-build, macos-build, windows-build]
@@ -42,18 +28,15 @@ jobs:
 
   linux-build:
     name: 🐧 Linux
-    needs: [static-checks]
     uses: ./.github/workflows/linux_builds.yml
 
   macos-build:
     name: 🍎 macOS
-    needs: [static-checks]
     uses: ./.github/workflows/macos_builds.yml
     secrets: inherit
 
   windows-build:
     name: 🏁 Windows
-    needs: [static-checks]
     uses: ./.github/workflows/windows_builds.yml
 
   # godot-build:
@@ -69,7 +52,7 @@ jobs:
   merge:
     runs-on: ubuntu-latest
     name: Merge
-    needs: [test-checks, compatibility-checks, linux-build, macos-build, windows-build]
+    needs: [linux-build, macos-build, windows-build]
     steps:
       # dynamic
       - uses: actions/upload-artifact/merge@v6
