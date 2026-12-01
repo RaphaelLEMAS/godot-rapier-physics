@@ -20,9 +20,21 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Setup Godot
-        uses: appsinacup/setup-godot-action@main
-        with:
-          version: '4.8-rc1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p godot-bin
+          if [ "$(uname -m)" = "arm64" ]; then
+            GODOT_SLUG="macos.arm64.zip"
+            GODOT_PLATFORM="macos.arm64"
+          else
+            GODOT_SLUG="macos.x86_64.zip"
+            GODOT_PLATFORM="macos.x86_64"
+          fi
+          curl -fL "https://downloads.godotengine.org/?version=4.8&flavor=rc1&slug=$GODOT_SLUG&platform=$GODOT_PLATFORM" -o godot_editor.zip
+          unzip -o godot_editor.zip -d godot-bin
+          GODOT_BIN=$(find godot-bin -type f -path "*/Contents/MacOS/Godot" | head -1)
+          echo "GODOT4=$GITHUB_WORKSPACE/$GODOT_BIN" >> "$GITHUB_ENV"
       - name: Build
         uses: ./.github/actions/build
         with:

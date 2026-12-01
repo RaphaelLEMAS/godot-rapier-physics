@@ -18,9 +18,15 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Setup Godot
-        uses: appsinacup/setup-godot-action@main
-        with:
-          version: '4.8-rc1'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path godot-bin | Out-Null
+          Invoke-WebRequest "https://downloads.godotengine.org/?version=4.8&flavor=rc1&slug=win64.exe.zip&platform=windows.64" -OutFile godot_editor.zip
+          Expand-Archive -Force godot_editor.zip godot-bin
+          $godotBin = (Get-ChildItem godot-bin -Filter "Godot_*win64.exe" | Select-Object -First 1).FullName
+          Add-Content $env:GITHUB_ENV "GODOT4=$godotBin"
+          Add-Content $env:GITHUB_PATH (Resolve-Path godot-bin)
       - name: Build
         uses: ./.github/actions/build
         with:

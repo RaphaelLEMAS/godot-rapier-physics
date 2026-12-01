@@ -23,9 +23,19 @@ jobs:
         run: |
           echo "IPHONEOS_DEPLOYMENT_TARGET=12.0" >> $GITHUB_ENV
       - name: Setup Godot
-        uses: appsinacup/setup-godot-action@main
-        with:
-          version: '4.8-rc1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p godot-bin
+          if [ "$(uname -m)" = "arm64" ]; then
+            slug="macos.arm64.zip"; platform="macos.arm64"
+          else
+            slug="macos.x86_64.zip"; platform="macos.x86_64"
+          fi
+          curl -fL "https://downloads.godotengine.org/?version=4.8&flavor=rc1&slug=$slug&platform=$platform" -o godot_editor.zip
+          unzip -o godot_editor.zip -d godot-bin
+          GODOT_BIN=$(find godot-bin -type f -path "*/Contents/MacOS/Godot" | head -1)
+          echo "GODOT4=$GITHUB_WORKSPACE/$GODOT_BIN" >> "$GITHUB_ENV"
       - name: Build
         uses: ./.github/actions/build
         with:
