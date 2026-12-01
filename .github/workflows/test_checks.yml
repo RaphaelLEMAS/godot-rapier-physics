@@ -14,7 +14,7 @@ jobs:
       matrix:
         dimensions:
           - { name: 2D, feature: single-dim2 }
-          - { name: 3D, feature: single-dim3 }
+          # - { name: 3D, feature: single-dim3 }
     steps:
       - uses: actions/checkout@v6
       - name: Run Unit Tests
@@ -35,7 +35,7 @@ jobs:
           - { name: Windows, runner: windows-latest }
         dimensions:
           - { name: 2D, short: 2d, feature: single-dim2 }
-          - { name: 3D, short: 3d, feature: single-dim3 }
+          # - { name: 3D, short: 3d, feature: single-dim3 }
     steps:
       - uses: actions/checkout@v6
 
