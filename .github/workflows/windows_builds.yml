@@ -17,9 +17,20 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Setup Godot
-        uses: appsinacup/setup-godot-action@main
-        with:
-          version: '4.8-stable'
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_VERSION="4.8-stable"
+          mkdir -p godot-bin
+          GODOT_ZIP="Godot_v${GODOT_VERSION}_win64.exe.zip"
+          curl -L "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${GODOT_ZIP}" -o godot_editor.zip
+          powershell -Command "Expand-Archive -Path godot_editor.zip -DestinationPath godot-bin -Force"
+          GODOT_BIN=$(find godot-bin -type f -name "*_console.exe" | head -1)
+          if [ -z "$GODOT_BIN" ]; then
+            GODOT_BIN=$(find godot-bin -type f -name "*.exe" | head -1)
+          fi
+          echo "GODOT4=$GODOT_BIN" >> "$GITHUB_ENV"
+          echo "$(pwd)/godot-bin" >> "$GITHUB_PATH"
       - name: Build
         uses: ./.github/actions/build
         with:
