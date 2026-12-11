@@ -20,7 +20,7 @@ jobs:
       - name: Run Unit Tests
         shell: bash
         run: |
-          cargo test --all-targets --features="${{ matrix.dimensions.feature }},test,register-docs,api-4-7"
+          cargo test --all-targets --features="${{ matrix.dimensions.feature }},test,register-docs,api-4-7,variant-ffi-marshal"
 
   run-integration-tests:
     name: Run Godot Tests ${{ matrix.dimensions.name }} (${{ matrix.os.name }})
@@ -52,21 +52,47 @@ jobs:
           if [ -z "$GODOT_BIN" ]; then
             GODOT_BIN=$(find godot-bin -type f -name "*.exe" | head -1)
           fi
-          echo "GODOT4=$GODOT_BIN" >> "$GITHUB_ENV"
-          echo "$(pwd)/godot-bin" >> "$GITHUB_PATH"
+          # Convert Git Bash path to Windows path
+          WIN_PATH=$(echo -n "$GODOT_BIN" | sed 's|^/\([a-z]\)/|\U\1:/|; s|/|\\|g')
+          echo "GODOT4=$WIN_PATH" >> "$GITHUB_ENV"
+          BIN_DIR=$(echo -n "$(pwd)/godot-bin" | sed 's|^/\([a-z]\)/|\U\1:/|; s|/|\\|g')
+          echo "$BIN_DIR" >> "$GITHUB_PATH"
         if: runner.os == 'Windows'
 
       - name: Setup Godot
-        uses: appsinacup/setup-godot-action@main
-        with:
-          version: ${{ env.GODOT_VERSION }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_VERSION="${{ env.GODOT_VERSION }}"
+          mkdir -p godot-bin
+          case "$(uname -s)" in
+            Linux)
+              GODOT_ZIP="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+              ;;
+            Darwin)
+              if [ "$(uname -m)" = "arm64" ]; then
+                GODOT_ZIP="Godot_v${GODOT_VERSION}_macos.arm64.zip"
+              else
+                GODOT_ZIP="Godot_v${GODOT_VERSION}_macos.x86_64.zip"
+              fi
+              ;;
+          esac
+          curl -L "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${GODOT_ZIP}" -o godot_editor.zip
+          unzip -o godot_editor.zip -d godot-bin
+          chmod -R +x godot-bin/*
+          GODOT_BIN=$(find godot-bin -type f \( -name "Godot*" -o -name "*.exe" \) ! -name "*.zip" | head -1)
+          if [ -z "$GODOT_BIN" ]; then
+            GODOT_BIN=$(find godot-bin -type f -perm +111 | head -1)
+          fi
+          echo "GODOT4=$GODOT_BIN" >> "$GITHUB_ENV"
+          echo "$(pwd)/godot-bin" >> "$GITHUB_PATH"
         if: runner.os != 'Windows'
 
       - name: Build Extension
         shell: bash
         run: |
           set -euo pipefail
-          base_features="${{ matrix.dimensions.feature }},serde-serialize,test,api-4-7"
+          base_features="${{ matrix.dimensions.feature }},serde-serialize,test,api-4-7,variant-ffi-marshal"
           base_dir="bin${{ matrix.dimensions.short }}/addons/godot-rapier${{ matrix.dimensions.short }}/bin"
           for variant in release editor; do
             features="$base_features"

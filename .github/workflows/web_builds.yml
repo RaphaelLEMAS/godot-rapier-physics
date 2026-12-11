@@ -57,7 +57,7 @@ jobs:
           extra_flags: "-Zbuild-std"
           profile: release-wasm
           toolchain: nightly-2025-12-12
-          features: serde-serialize,${{ matrix.precision }}-${{ matrix.dimensions.feature }},${{ matrix.build_param.feature }}
+          features: serde-serialize,variant-ffi-marshal,${{ matrix.precision }}-${{ matrix.dimensions.feature }},${{ matrix.build_param.feature }}
       - name: Package export and editor libraries
         shell: sh
         run: |

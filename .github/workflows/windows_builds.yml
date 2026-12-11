@@ -29,13 +29,16 @@ jobs:
           if [ -z "$GODOT_BIN" ]; then
             GODOT_BIN=$(find godot-bin -type f -name "*.exe" | head -1)
           fi
-          echo "GODOT4=$GODOT_BIN" >> "$GITHUB_ENV"
-          echo "$(pwd)/godot-bin" >> "$GITHUB_PATH"
+          # Convert Git Bash path (e.g. /d/a/repo/godot-bin/foo.exe) to Windows path (D:\a\repo\godot-bin\foo.exe)
+          WIN_PATH=$(echo -n "$GODOT_BIN" | sed 's|^/\([a-z]\)/|\U\1:/|; s|/|\\|g')
+          echo "GODOT4=$WIN_PATH" >> "$GITHUB_ENV"
+          BIN_DIR=$(echo -n "$(pwd)/godot-bin" | sed 's|^/\([a-z]\)/|\U\1:/|; s|/|\\|g')
+          echo "$BIN_DIR" >> "$GITHUB_PATH"
       - name: Build
         uses: ./.github/actions/build
         with:
           arch: ${{ matrix.arch }}
-          features: serde-serialize,parallel,${{ matrix.precision }}-${{ matrix.dimensions.feature }}
+          features: serde-serialize,parallel,variant-ffi-marshal,${{ matrix.precision }}-${{ matrix.dimensions.feature }}
       - name: Package export and editor libraries
         shell: sh
         run: |

@@ -905,6 +905,20 @@ impl IPhysicsServer3DExtension for RapierPhysicsServer3D {
             .generic_6dof_joint_get_flag(joint, axis, flag)
     }
 
+    fn generic_6dof_joint_set_angular_target_rotation(
+        &mut self,
+        joint: Rid,
+        target_rotation: Quaternion,
+    ) {
+        self.implementation
+            .generic_6dof_joint_set_angular_target_rotation(joint, target_rotation);
+    }
+
+    fn generic_6dof_joint_get_angular_target_rotation(&self, joint: Rid) -> Quaternion {
+        self.implementation
+            .generic_6dof_joint_get_angular_target_rotation(joint)
+    }
+
     fn joint_disable_collisions_between_bodies(&mut self, joint: Rid, disable: bool) {
         self.implementation
             .joint_disable_collisions_between_bodies(joint, disable);

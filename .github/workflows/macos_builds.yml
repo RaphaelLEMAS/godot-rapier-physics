@@ -19,15 +19,32 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Setup Godot
-        uses: appsinacup/setup-godot-action@main
-        with:
-          version: '4.8-stable'
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_VERSION="4.8-stable"
+          mkdir -p godot-bin
+          ARCH=$(uname -m)
+          if [ "$ARCH" = "arm64" ]; then
+            GODOT_ZIP="Godot_v${GODOT_VERSION}_macos.arm64.zip"
+          else
+            GODOT_ZIP="Godot_v${GODOT_VERSION}_macos.x86_64.zip"
+          fi
+          curl -L "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${GODOT_ZIP}" -o godot_editor.zip
+          unzip -o godot_editor.zip -d godot-bin
+          chmod -R +x godot-bin/*
+          GODOT_BIN=$(find godot-bin -type f -name "Godot*" ! -name "*.zip" | head -1)
+          if [ -z "$GODOT_BIN" ]; then
+            GODOT_BIN=$(find godot-bin -type f -perm +111 | head -1)
+          fi
+          echo "GODOT4=$GODOT_BIN" >> "$GITHUB_ENV"
+          echo "$(pwd)/godot-bin" >> "$GITHUB_PATH"
       - name: Build
         uses: ./.github/actions/build
         with:
           arch: ${{ matrix.arch }}
           toolchain: nightly-2025-12-12
-          features: serde-serialize,parallel,${{ matrix.precision }}-${{ matrix.dimensions.feature }}
+          features: serde-serialize,parallel,variant-ffi-marshal,${{ matrix.precision }}-${{ matrix.dimensions.feature }}
       - name: Package export and editor libraries
         shell: sh
         run: |
