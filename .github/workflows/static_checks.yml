@@ -38,7 +38,7 @@ jobs:
         shell: sh
         run: |
           rustup component add clippy
-          GDRUST_GODOT_BIN="$GODOT4" cargo clippy --all-targets --features="single-dim2,serde-serialize,register-docs,api-custom,godot-api-4-8,variant-ffi-marshal" -- -D warnings
+          GDRUST_GODOT_BIN="$GODOT4" cargo clippy --all-targets --features="single-dim2,serde-serialize,register-docs,api-custom,godot-api-4-8" -- -D warnings
 
   clippy-3d:
     name: Clippy 3D
@@ -64,7 +64,7 @@ jobs:
         shell: sh
         run: |
           rustup component add clippy
-          GDRUST_GODOT_BIN="$GODOT4" cargo clippy --all-targets --features="single-dim3,serde-serialize,register-docs,api-custom,godot-api-4-8,variant-ffi-marshal" -- -D warnings
+          GDRUST_GODOT_BIN="$GODOT4" cargo clippy --all-targets --features="single-dim3,serde-serialize,register-docs,api-custom,godot-api-4-8" -- -D warnings
 
   gdlint:
     name: GDLint

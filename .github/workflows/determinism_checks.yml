@@ -42,7 +42,7 @@ jobs:
             runner: macos-26
             artifact_suffix: x86_64-apple-darwin
             godot_prefix: "arch -x86_64"
-            godot_platform: ""
+            godot_platform: "macos.x86_64"
           - name: Windows-x86_64
             runner: windows-latest
             artifact_suffix: x86_64-pc-windows-msvc
@@ -108,8 +108,9 @@ jobs:
           GODOT_ZIP="Godot_v${{ env.GODOT_VERSION }}_${{ matrix.os.godot_platform }}.zip"
           curl -L "https://github.com/godotengine/godot/releases/download/${{ env.GODOT_VERSION }}/$GODOT_ZIP" -o godot_editor.zip
           unzip -o godot_editor.zip -d godot-bin
-          chmod +x godot-bin/*
-          GODOT_BIN=$(find godot-bin -maxdepth 1 -type f -name "Godot_*" | head -1)
+          chmod -R +x godot-bin
+          # Matches flat Linux binaries and binaries nested inside Godot.app (macOS zips).
+          GODOT_BIN=$(find godot-bin -type f -name "Godot*" ! -name "*.zip" | head -1)
           echo "GODOT4=$GODOT_BIN" >> "$GITHUB_ENV"
           echo "$(pwd)/godot-bin" >> "$GITHUB_PATH"
 

@@ -38,7 +38,7 @@ jobs:
         uses: ./.github/actions/build
         with:
           arch: ${{ matrix.arch }}
-          features: serde-serialize,parallel,variant-ffi-marshal,godot-api-4-8,${{ matrix.precision }}-${{ matrix.dimensions.feature }}
+          features: serde-serialize,parallel,godot-api-4-8,${{ matrix.precision }}-${{ matrix.dimensions.feature }}
       - name: Package export and editor libraries
         shell: sh
         run: |
