@@ -2366,6 +2366,31 @@ impl RapierPhysicsServerImpl {
         false
     }
 
+    #[cfg(all(feature = "dim3", feature = "godot-api-4-8"))]
+    pub(super) fn generic_6dof_joint_set_angular_target_rotation(
+        &mut self,
+        joint: Rid,
+        target_rotation: Quaternion,
+    ) {
+        let physics_data = physics_data();
+        if let Some(RapierJoint::RapierGeneric6DOFJoint3D(joint_6dof)) =
+            physics_data.joints.get_mut(&joint)
+        {
+            joint_6dof.set_angular_target_rotation(target_rotation);
+        }
+    }
+
+    #[cfg(all(feature = "dim3", feature = "godot-api-4-8"))]
+    pub(super) fn generic_6dof_joint_get_angular_target_rotation(&self, joint: Rid) -> Quaternion {
+        let physics_data = physics_data();
+        if let Some(RapierJoint::RapierGeneric6DOFJoint3D(joint_6dof)) =
+            physics_data.joints.get(&joint)
+        {
+            return joint_6dof.get_angular_target_rotation();
+        }
+        Quaternion::default()
+    }
+
     #[cfg(feature = "dim2")]
     pub(super) fn joint_make_pin(&mut self, rid: Rid, anchor: Vector, body_a: Rid, body_b: Rid) {
         let physics_data = physics_data();

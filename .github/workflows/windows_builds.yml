@@ -10,21 +10,35 @@ jobs:
       fail-fast: false
       matrix:
         # ARM32 Is not officially supported yet, you need to self build rust target.
-        arch: ["x86_64-pc-windows-msvc", "i686-pc-windows-msvc", "aarch64-pc-windows-msvc"] #, "thumbv7a-pc-windows-msvc"]
+        arch: ["x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"] #, "thumbv7a-pc-windows-msvc"]
         precision: [single] #, double]
-        dimensions: [{"feature": "dim2", "short": "2d"}, {"feature": "dim3", "short": "3d"}]
+        dimensions: [{"feature": "dim2", "short": "2d"}]
 
     steps:
       - uses: actions/checkout@v6
       - name: Setup Godot
-        uses: appsinacup/setup-godot-action@main
-        with:
-          version: '4.7-stable'
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_VERSION="4.8-stable"
+          mkdir -p godot-bin
+          GODOT_ZIP="Godot_v${GODOT_VERSION}_win64.exe.zip"
+          curl -L "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${GODOT_ZIP}" -o godot_editor.zip
+          powershell -Command "Expand-Archive -Path godot_editor.zip -DestinationPath godot-bin -Force"
+          GODOT_BIN=$(find "$(pwd)/godot-bin" -type f -name "*_console.exe" | head -1)
+          if [ -z "$GODOT_BIN" ]; then
+            GODOT_BIN=$(find "$(pwd)/godot-bin" -type f -name "*.exe" | head -1)
+          fi
+          # Convert Git Bash path (e.g. /d/a/repo/godot-bin/foo.exe) to Windows path (D:\a\repo\godot-bin\foo.exe)
+          WIN_PATH=$(echo -n "$GODOT_BIN" | sed 's|^/\([a-z]\)/|\U\1:/|; s|/|\\|g')
+          echo "GODOT4=$WIN_PATH" >> "$GITHUB_ENV"
+          BIN_DIR=$(echo -n "$(pwd)/godot-bin" | sed 's|^/\([a-z]\)/|\U\1:/|; s|/|\\|g')
+          echo "$BIN_DIR" >> "$GITHUB_PATH"
       - name: Build
         uses: ./.github/actions/build
         with:
           arch: ${{ matrix.arch }}
-          features: serde-serialize,parallel,${{ matrix.precision }}-${{ matrix.dimensions.feature }}
+          features: serde-serialize,parallel,godot-api-4-8,${{ matrix.precision }}-${{ matrix.dimensions.feature }}
       - name: Package export and editor libraries
         shell: sh
         run: |
@@ -35,11 +49,4 @@ jobs:
           name: godot-rapier-${{ matrix.dimensions.short }}-${{ matrix.precision }}-${{ matrix.arch }}
           path: |
             bin${{ matrix.dimensions.short }}/**/*.dll
-          if-no-files-found: error
-      - name: Upload Static
-        uses: actions/upload-artifact@v6
-        with:
-          name: static-rapier-${{ matrix.dimensions.short }}-${{ matrix.precision }}-${{ matrix.arch }}
-          path: |
-            bin${{ matrix.dimensions.short }}/**/*.a
           if-no-files-found: error

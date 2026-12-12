@@ -14,32 +14,48 @@ jobs:
       matrix:
         arch:  ["x86_64-apple-darwin"]
         precision: [single] #, double]
-        dimensions: [{"feature": "dim2", "short": "2d"}, {"feature": "dim3", "short": "3d"}]
+        dimensions: [{"feature": "dim2", "short": "2d"}]
 
     steps:
       - uses: actions/checkout@v6
       - name: Setup Godot
-        uses: appsinacup/setup-godot-action@main
-        with:
-          version: '4.7-stable'
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_VERSION="4.8-stable"
+          mkdir -p godot-bin
+          ARCH=$(uname -m)
+          if [ "$ARCH" = "arm64" ]; then
+            GODOT_ZIP="Godot_v${GODOT_VERSION}_macos.arm64.zip"
+          else
+            GODOT_ZIP="Godot_v${GODOT_VERSION}_macos.x86_64.zip"
+          fi
+          curl -L "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${GODOT_ZIP}" -o godot_editor.zip
+          unzip -o godot_editor.zip -d godot-bin
+          chmod -R +x godot-bin/*
+          GODOT_BIN=$(find "$(pwd)/godot-bin" -type f -name "Godot*" ! -name "*.zip" | head -1)
+          if [ -z "$GODOT_BIN" ]; then
+            GODOT_BIN=$(find "$(pwd)/godot-bin" -type f -perm +111 | head -1)
+          fi
+          echo "GODOT4=$GODOT_BIN" >> "$GITHUB_ENV"
+          echo "$(pwd)/godot-bin" >> "$GITHUB_PATH"
       - name: Build
         uses: ./.github/actions/build
         with:
           arch: ${{ matrix.arch }}
           toolchain: nightly-2025-12-12
-          features: serde-serialize,parallel,${{ matrix.precision }}-${{ matrix.dimensions.feature }}
+          features: serde-serialize,parallel,godot-api-4-8,${{ matrix.precision }}-${{ matrix.dimensions.feature }}
       - name: Package export and editor libraries
         shell: sh
         run: |
           sh scripts/package-build.sh macos "${{ matrix.dimensions.short }}" "${{ matrix.arch }}"
-      # Static libraries ship in a separate artifact, so they must not be sealed into the framework signature.
-      - name: Move static libraries out of frameworks
+      # Static libraries are no longer shipped, so they must not be sealed into the framework signature.
+      - name: Remove static libraries from frameworks
         shell: sh
         run: |
           addon="bin${{ matrix.dimensions.short }}/addons/godot-rapier${{ matrix.dimensions.short }}/bin"
           for variant in . editor; do
-            mkdir -p "static-stash/$variant"
-            mv "$addon/$variant/libgodot_rapier.macos.framework"/*.a "static-stash/$variant/"
+            rm -f "$addon/$variant/libgodot_rapier.macos.framework"/*.a
           done
       - name: Mac Sign
         uses: ughuuu/godot-cpp-template/.github/actions/sign@add-more-stuff/options-to-build
@@ -69,13 +85,6 @@ jobs:
         shell: sh
         run: security delete-keychain ephemeral.keychain
         if: github.ref == 'refs/heads/main'
-      - name: Restore static libraries into frameworks
-        shell: sh
-        run: |
-          addon="bin${{ matrix.dimensions.short }}/addons/godot-rapier${{ matrix.dimensions.short }}/bin"
-          for variant in . editor; do
-            mv "static-stash/$variant"/*.a "$addon/$variant/libgodot_rapier.macos.framework/"
-          done
       - name: Upload
         uses: actions/upload-artifact@v6
         with:
@@ -84,12 +93,4 @@ jobs:
             bin${{ matrix.dimensions.short }}/**/*.dylib
             bin${{ matrix.dimensions.short }}/**/CodeResources
             bin${{ matrix.dimensions.short }}/**/Info.plist
-          if-no-files-found: error
-
-      - name: Upload Static
-        uses: actions/upload-artifact@v6
-        with:
-          name: static-rapier-${{ matrix.dimensions.short }}-${{ matrix.precision }}-${{ matrix.arch}}
-          path: |
-            bin${{ matrix.dimensions.short }}/**/*.a
           if-no-files-found: error

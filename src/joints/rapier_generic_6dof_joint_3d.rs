@@ -76,6 +76,8 @@ impl Default for AxisParams {
 pub struct RapierGeneric6DOFJoint3D {
     base: RapierJointBase,
     axis_data: [AxisParams; 3], // X, Y, Z axes
+    #[cfg(feature = "godot-api-4-8")]
+    angular_target_rotation: Quaternion,
 }
 impl RapierGeneric6DOFJoint3D {
     #[allow(clippy::too_many_arguments)]
@@ -94,6 +96,8 @@ impl RapierGeneric6DOFJoint3D {
         let invalid_joint = Self {
             base: RapierJointBase::default(),
             axis_data: [AxisParams::default(); 3],
+            #[cfg(feature = "godot-api-4-8")]
+            angular_target_rotation: Quaternion::default(),
         };
         let body_a_rid = body_a.get_base().get_rid();
         let body_b_rid = body_b.get_base().get_rid();
@@ -126,6 +130,8 @@ impl RapierGeneric6DOFJoint3D {
         Self {
             base: RapierJointBase::new(id, rid, space_id, space_handle, handle, joint_type),
             axis_data: [AxisParams::default(); 3],
+            #[cfg(feature = "godot-api-4-8")]
+            angular_target_rotation: Quaternion::default(),
         }
     }
 
@@ -424,6 +430,16 @@ impl RapierGeneric6DOFJoint3D {
             }
             _ => false,
         }
+    }
+
+    #[cfg(feature = "godot-api-4-8")]
+    pub fn set_angular_target_rotation(&mut self, rotation: Quaternion) {
+        self.angular_target_rotation = rotation;
+    }
+
+    #[cfg(feature = "godot-api-4-8")]
+    pub fn get_angular_target_rotation(&self) -> Quaternion {
+        self.angular_target_rotation
     }
 }
 impl_rapier_joint_base!(
