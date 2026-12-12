@@ -25,9 +25,9 @@ jobs:
           GODOT_ZIP="Godot_v${GODOT_VERSION}_win64.exe.zip"
           curl -L "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${GODOT_ZIP}" -o godot_editor.zip
           powershell -Command "Expand-Archive -Path godot_editor.zip -DestinationPath godot-bin -Force"
-          GODOT_BIN=$(find godot-bin -type f -name "*_console.exe" | head -1)
+          GODOT_BIN=$(find "$(pwd)/godot-bin" -type f -name "*_console.exe" | head -1)
           if [ -z "$GODOT_BIN" ]; then
-            GODOT_BIN=$(find godot-bin -type f -name "*.exe" | head -1)
+            GODOT_BIN=$(find "$(pwd)/godot-bin" -type f -name "*.exe" | head -1)
           fi
           # Convert Git Bash path (e.g. /d/a/repo/godot-bin/foo.exe) to Windows path (D:\a\repo\godot-bin\foo.exe)
           WIN_PATH=$(echo -n "$GODOT_BIN" | sed 's|^/\([a-z]\)/|\U\1:/|; s|/|\\|g')
