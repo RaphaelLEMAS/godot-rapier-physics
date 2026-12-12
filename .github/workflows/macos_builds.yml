@@ -14,7 +14,7 @@ jobs:
       matrix:
         arch:  ["x86_64-apple-darwin"]
         precision: [single] #, double]
-        dimensions: [{"feature": "dim2", "short": "2d"}, {"feature": "dim3", "short": "3d"}]
+        dimensions: [{"feature": "dim2", "short": "2d"}]
 
     steps:
       - uses: actions/checkout@v6
@@ -49,14 +49,13 @@ jobs:
         shell: sh
         run: |
           sh scripts/package-build.sh macos "${{ matrix.dimensions.short }}" "${{ matrix.arch }}"
-      # Static libraries ship in a separate artifact, so they must not be sealed into the framework signature.
-      - name: Move static libraries out of frameworks
+      # Static libraries are no longer shipped, so they must not be sealed into the framework signature.
+      - name: Remove static libraries from frameworks
         shell: sh
         run: |
           addon="bin${{ matrix.dimensions.short }}/addons/godot-rapier${{ matrix.dimensions.short }}/bin"
           for variant in . editor; do
-            mkdir -p "static-stash/$variant"
-            mv "$addon/$variant/libgodot_rapier.macos.framework"/*.a "static-stash/$variant/"
+            rm -f "$addon/$variant/libgodot_rapier.macos.framework"/*.a
           done
       - name: Mac Sign
         uses: ughuuu/godot-cpp-template/.github/actions/sign@add-more-stuff/options-to-build
@@ -86,13 +85,6 @@ jobs:
         shell: sh
         run: security delete-keychain ephemeral.keychain
         if: github.ref == 'refs/heads/main'
-      - name: Restore static libraries into frameworks
-        shell: sh
-        run: |
-          addon="bin${{ matrix.dimensions.short }}/addons/godot-rapier${{ matrix.dimensions.short }}/bin"
-          for variant in . editor; do
-            mv "static-stash/$variant"/*.a "$addon/$variant/libgodot_rapier.macos.framework/"
-          done
       - name: Upload
         uses: actions/upload-artifact@v6
         with:
@@ -101,12 +93,4 @@ jobs:
             bin${{ matrix.dimensions.short }}/**/*.dylib
             bin${{ matrix.dimensions.short }}/**/CodeResources
             bin${{ matrix.dimensions.short }}/**/Info.plist
-          if-no-files-found: error
-
-      - name: Upload Static
-        uses: actions/upload-artifact@v6
-        with:
-          name: static-rapier-${{ matrix.dimensions.short }}-${{ matrix.precision }}-${{ matrix.arch}}
-          path: |
-            bin${{ matrix.dimensions.short }}/**/*.a
           if-no-files-found: error

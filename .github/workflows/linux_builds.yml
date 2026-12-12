@@ -9,9 +9,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "armv7-unknown-linux-gnueabihf", "i686-unknown-linux-gnu"]
+        arch: ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
         precision: [single] #, double]
-        dimensions: [{"feature": "dim2", "short": "2d"}, {"feature": "dim3", "short": "3d"}]
+        dimensions: [{"feature": "dim2", "short": "2d"}]
 
     steps:
       - uses: actions/checkout@v6
@@ -29,10 +29,8 @@ jobs:
           sudo apt-get install pkg-config
           sudo apt-get install libssl-dev
           sudo apt-get install zlib1g-dev
-          # Multi platform build
-          sudo apt-get install gcc-multilib g++-multilib libc6-dev-i386
-          # Arm64 and arm32
-          sudo apt install gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf
+          # Arm64 cross compilation
+          sudo apt install gcc-aarch64-linux-gnu
           # LLVM for godot-rust api-custom bindgen
           sudo apt-get install llvm-dev libclang-dev clang
       # Godot's own Linux binaries target glibc 2.28, so the extension has to reach at least as far
@@ -72,12 +70,5 @@ jobs:
           name: godot-rapier-${{ matrix.dimensions.short }}-${{ matrix.precision }}-${{ matrix.arch}}
           path: |
             bin${{ matrix.dimensions.short }}/**/*.so
-          if-no-files-found: error
-      - name: Upload Static
-        uses: actions/upload-artifact@v6
-        with:
-          name: static-rapier-${{ matrix.dimensions.short }}-${{ matrix.precision }}-${{ matrix.arch}}
-          path: |
-            bin${{ matrix.dimensions.short }}/**/*.a
           if-no-files-found: error
     

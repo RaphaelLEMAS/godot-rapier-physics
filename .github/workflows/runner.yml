@@ -30,16 +30,6 @@ jobs:
     needs: [linux-build, macos-build, windows-build]
     uses: ./.github/workflows/determinism_checks.yml
 
-  android-build:
-    name: 🤖 Android
-    needs: [static-checks]
-    uses: ./.github/workflows/android_builds.yml
-
-  ios-build:
-    name: 🍏 iOS
-    needs: [static-checks]
-    uses: ./.github/workflows/ios_builds.yml
-
   linux-build:
     name: 🐧 Linux
     needs: [static-checks]
@@ -61,34 +51,15 @@ jobs:
     needs: [static-checks]
     uses: ./.github/workflows/godot_builds.yml
 
-  web-build:
-    name: 🌐 Web Builds
-    needs: [static-checks]
-    uses: ./.github/workflows/web_builds.yml
-
   merge:
     runs-on: ubuntu-latest
     name: Merge
-    needs: [test-checks, compatibility-checks, determinism-checks, android-build, ios-build, linux-build, macos-build, windows-build, godot-build, web-build]
+    needs: [test-checks, compatibility-checks, determinism-checks, linux-build, macos-build, windows-build, godot-build]
     steps:
-      # dynamic
       - uses: actions/upload-artifact/merge@v6
         with:
           name: godot-rapier-2d-single
           pattern: godot-rapier-2d-single-*
-      - uses: actions/upload-artifact/merge@v6
-        with:
-          name: godot-rapier-3d-single
-          pattern: godot-rapier-3d-single-*
-      # static
-      - uses: actions/upload-artifact/merge@v6
-        with:
-          name: static-rapier-2d-single
-          pattern: static-rapier-2d-single-*
-      - uses: actions/upload-artifact/merge@v6
-        with:
-          name: static-rapier-3d-single
-          pattern: static-rapier-3d-single-*
 
   release:
     name: Create Release
