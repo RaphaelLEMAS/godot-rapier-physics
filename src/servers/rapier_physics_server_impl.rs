@@ -2366,7 +2366,7 @@ impl RapierPhysicsServerImpl {
         false
     }
 
-    #[cfg(feature = "dim3")]
+    #[cfg(all(feature = "dim3", feature = "godot-api-4-8"))]
     pub(super) fn generic_6dof_joint_set_angular_target_rotation(
         &mut self,
         joint: Rid,
@@ -2380,7 +2380,7 @@ impl RapierPhysicsServerImpl {
         }
     }
 
-    #[cfg(feature = "dim3")]
+    #[cfg(all(feature = "dim3", feature = "godot-api-4-8"))]
     pub(super) fn generic_6dof_joint_get_angular_target_rotation(&self, joint: Rid) -> Quaternion {
         let physics_data = physics_data();
         if let Some(RapierJoint::RapierGeneric6DOFJoint3D(joint_6dof)) =

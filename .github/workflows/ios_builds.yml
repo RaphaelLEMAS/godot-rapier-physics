@@ -47,7 +47,7 @@ jobs:
         with:
           arch: ${{ matrix.arch.rust }}
           toolchain: nightly-2025-12-12
-          features: serde-serialize,parallel,variant-ffi-marshal,${{ matrix.precision }}-${{ matrix.dimensions.feature }}
+          features: serde-serialize,parallel,variant-ffi-marshal,godot-api-4-8,${{ matrix.precision }}-${{ matrix.dimensions.feature }}
       - name: Package export and editor libraries
         shell: sh
         run: |

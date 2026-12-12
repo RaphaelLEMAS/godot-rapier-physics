@@ -33,6 +33,11 @@ experimental-threads = ["godot/experimental-threads"]
 # Workaround for godot-core 0.5.6 variant alignment bug (godot-rust/gdext#1731).
 # Remove when upgrading to a gdext version that includes the fix (godot-rust/gdext#1732).
 variant-ffi-marshal = ["godot/__variant-ffi-marshal"]
+# Enables code paths that require the Godot 4.8 API (currently the Generic6DOFJoint3D
+# angular target virtuals from godotengine/godot#118997). godot-rust 0.5.x has no
+# api-4-8 feature yet, so this must be combined with `api-custom` dumped from a
+# Godot 4.8+ binary (GDRUST_GODOT_BIN). Do not enable for api-4-4..api-4-7 builds.
+godot-api-4-8 = []
 single-dim2 = ["single", "dim2", "rapier2d", "salva2d"]
 double-dim2 = ["double", "dim2", "rapier2d-f64", "salva2d-f64"]
 single-dim3 = ["single", "dim3", "rapier3d", "salva3d", "glamx"]

@@ -19,22 +19,52 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Install LLVM (for godot-rust api-custom bindgen)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y llvm-dev libclang-dev clang
+      - name: Setup Godot (4.8 API dump for api-custom)
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_VERSION="4.8-stable"
+          mkdir -p godot-bin
+          curl -L "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot_editor.zip
+          unzip -o godot_editor.zip -d godot-bin
+          chmod +x godot-bin/*
+          GODOT_BIN=$(find godot-bin -maxdepth 1 -type f -name "Godot_*" | head -1)
+          echo "GODOT4=$GODOT_BIN" >> "$GITHUB_ENV"
       - name: Clippy 2D
         shell: sh
         run: |
           rustup component add clippy
-          cargo clippy --all-targets --features="single-dim2,serde-serialize,register-docs,api-4-7,variant-ffi-marshal" -- -D warnings
+          GDRUST_GODOT_BIN="$GODOT4" cargo clippy --all-targets --features="single-dim2,serde-serialize,register-docs,api-custom,godot-api-4-8,variant-ffi-marshal" -- -D warnings
 
   clippy-3d:
     name: Clippy 3D
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Install LLVM (for godot-rust api-custom bindgen)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y llvm-dev libclang-dev clang
+      - name: Setup Godot (4.8 API dump for api-custom)
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_VERSION="4.8-stable"
+          mkdir -p godot-bin
+          curl -L "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot_editor.zip
+          unzip -o godot_editor.zip -d godot-bin
+          chmod +x godot-bin/*
+          GODOT_BIN=$(find godot-bin -maxdepth 1 -type f -name "Godot_*" | head -1)
+          echo "GODOT4=$GODOT_BIN" >> "$GITHUB_ENV"
       - name: Clippy 3D
         shell: sh
         run: |
           rustup component add clippy
-          cargo clippy --all-targets --features="single-dim3,serde-serialize,register-docs,api-4-7,variant-ffi-marshal" -- -D warnings
+          GDRUST_GODOT_BIN="$GODOT4" cargo clippy --all-targets --features="single-dim3,serde-serialize,register-docs,api-custom,godot-api-4-8,variant-ffi-marshal" -- -D warnings
 
   gdlint:
     name: GDLint
