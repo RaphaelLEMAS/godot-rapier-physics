@@ -32,7 +32,7 @@ jobs:
           curl -L "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot_editor.zip
           unzip -o godot_editor.zip -d godot-bin
           chmod +x godot-bin/*
-          GODOT_BIN=$(find godot-bin -maxdepth 1 -type f -name "Godot_*" | head -1)
+          GODOT_BIN=$(find "$(pwd)/godot-bin" -maxdepth 1 -type f -name "Godot_*" | head -1)
           echo "GODOT4=$GODOT_BIN" >> "$GITHUB_ENV"
       - name: Clippy 2D
         shell: sh
@@ -58,7 +58,7 @@ jobs:
           curl -L "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot_editor.zip
           unzip -o godot_editor.zip -d godot-bin
           chmod +x godot-bin/*
-          GODOT_BIN=$(find godot-bin -maxdepth 1 -type f -name "Godot_*" | head -1)
+          GODOT_BIN=$(find "$(pwd)/godot-bin" -maxdepth 1 -type f -name "Godot_*" | head -1)
           echo "GODOT4=$GODOT_BIN" >> "$GITHUB_ENV"
       - name: Clippy 3D
         shell: sh

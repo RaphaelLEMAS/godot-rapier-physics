@@ -33,9 +33,9 @@ jobs:
           curl -L "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${GODOT_ZIP}" -o godot_editor.zip
           unzip -o godot_editor.zip -d godot-bin
           chmod -R +x godot-bin/*
-          GODOT_BIN=$(find godot-bin -type f -name "Godot*" ! -name "*.zip" | head -1)
+          GODOT_BIN=$(find "$(pwd)/godot-bin" -type f -name "Godot*" ! -name "*.zip" | head -1)
           if [ -z "$GODOT_BIN" ]; then
-            GODOT_BIN=$(find godot-bin -type f -perm +111 | head -1)
+            GODOT_BIN=$(find "$(pwd)/godot-bin" -type f -perm +111 | head -1)
           fi
           echo "GODOT4=$GODOT_BIN" >> "$GITHUB_ENV"
           echo "$(pwd)/godot-bin" >> "$GITHUB_PATH"
